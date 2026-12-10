@@ -25,11 +25,18 @@ cat <<'EOF'
   figure { margin: 0 0 3em; }
   img { max-width: 100%; height: auto; }
   figcaption a { color: #333; }
+  pre { text-align: left; white-space: pre-wrap; font-family: inherit; line-height: 1.5; background: #fff; padding: 1.5em; margin: 0 0 0.5em; }
 </style>
 </head>
 <body>
 EOF
 echo "<a class=\"download\" href=\"$ZIP\" download>Download Press Kit (ZIP, $(du -h "$ZIP" | cut -f1))</a>"
+# Text files: shown inline (HTML-escaped, URLs made clickable) with a download link.
+find PressKit -type f -iname '*.txt' | sort | while read -r f; do
+  echo "<figure><pre>"
+  sed -e 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' -e 's#\(https\?://[^ ]*\)#<a href="\1">\1</a>#g' "$f"
+  echo "</pre><figcaption><a href=\"$f\" download>$(basename "$f")</a></figcaption></figure>"
+done
 # Order: top-level files (logos, capsules, heroes), then screenshots, then the other subfolders.
 {
   find PressKit -maxdepth 1 -type f | sort
